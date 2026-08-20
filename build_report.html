@@ -1,0 +1,381 @@
+<style>
+  :root{
+    --bg:#eef1ee; --surface:#ffffff; --surface-2:#f6f8f6; --border:#d9ddd8;
+    --ink:#191d1a; --ink-2:#5a635c; --ink-3:#828b83;
+    --accent:#128a5a; --accent-ink:#0c6b46; --accent-soft:rgba(18,138,90,.10);
+    --plastic:#2f7fc4; --metal:#7c8791; --organic:#3f9d54; --reject:#d1791f;
+    --pass:#128a5a; --pass-soft:rgba(18,138,90,.12);
+    --shadow:0 1px 2px rgba(20,30,25,.05),0 8px 24px rgba(20,30,25,.06);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#12161a; --surface:#1a1f24; --surface-2:#20262c; --border:#2c343b;
+      --ink:#e6ebe7; --ink-2:#9aa5a0; --ink-3:#727d78;
+      --accent:#35c07f; --accent-ink:#6fe0a6; --accent-soft:rgba(53,192,127,.12);
+      --plastic:#4f9fe0; --metal:#9aa6b1; --organic:#5cc072; --reject:#e6963f;
+      --pass:#35c07f; --pass-soft:rgba(53,192,127,.14);
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12161a; --surface:#1a1f24; --surface-2:#20262c; --border:#2c343b;
+    --ink:#e6ebe7; --ink-2:#9aa5a0; --ink-3:#727d78;
+    --accent:#35c07f; --accent-ink:#6fe0a6; --accent-soft:rgba(53,192,127,.12);
+    --plastic:#4f9fe0; --metal:#9aa6b1; --organic:#5cc072; --reject:#e6963f;
+    --pass:#35c07f; --pass-soft:rgba(53,192,127,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI",system-ui,Roboto,sans-serif;
+    line-height:1.6; font-size:16px;
+  }
+  .mono{font-family:"SF Mono",ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace}
+  .tnum{font-variant-numeric:tabular-nums}
+  .wrap{max-width:960px; margin:0 auto; padding:56px 24px 96px}
+  section{margin-top:56px}
+  h1,h2,h3{text-wrap:balance; line-height:1.2; margin:0}
+  a{color:var(--accent-ink); text-decoration:none; border-bottom:1px solid var(--border)}
+  a:hover{border-color:var(--accent)}
+
+  /* ---- masthead ---- */
+  .eyebrow{font-family:inherit; text-transform:uppercase; letter-spacing:.14em;
+    font-size:12px; font-weight:600; color:var(--accent-ink)}
+  .masthead h1{font-size:clamp(30px,5vw,44px); font-weight:800; letter-spacing:-.02em; margin-top:10px}
+  .lede{color:var(--ink-2); font-size:18px; max-width:60ch; margin-top:14px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:20px; color:var(--ink-3);
+    font-size:13px; letter-spacing:.02em}
+  .meta b{color:var(--ink-2); font-weight:600}
+
+  /* ---- status strip ---- */
+  .strip{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:1px;
+    background:var(--border); border:1px solid var(--border); border-radius:12px; overflow:hidden;
+    margin-top:32px; box-shadow:var(--shadow)}
+  .cell{background:var(--surface); padding:18px 18px}
+  .cell .n{font-size:26px; font-weight:800; letter-spacing:-.02em}
+  .cell .k{font-size:12px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.08em; margin-top:4px}
+  .cell .n.ok{color:var(--pass)}
+
+  /* ---- legend ---- */
+  .legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
+  .chip{display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600;
+    padding:5px 11px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border)}
+  .dot{width:9px; height:9px; border-radius:50%}
+
+  h2{font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--ink-3);
+    font-weight:700; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:24px}
+
+  /* ---- phase list ---- */
+  .phase{display:grid; grid-template-columns:44px 1fr; gap:18px; padding:20px 0; border-bottom:1px solid var(--border)}
+  .phase:last-child{border-bottom:0}
+  .pnum{font-family:inherit; font-weight:800; font-size:15px; color:var(--accent-ink);
+    background:var(--accent-soft); border-radius:9px; height:36px; display:flex; align-items:center;
+    justify-content:center; letter-spacing:.02em}
+  .phead{display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px}
+  .phead h3{font-size:18px; font-weight:700; letter-spacing:-.01em}
+  .badge{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em;
+    color:var(--pass); background:var(--pass-soft); padding:3px 9px; border-radius:6px; white-space:nowrap}
+  .pdesc{color:var(--ink-2); font-size:15px; margin:8px 0 12px}
+  .files{display:flex; flex-wrap:wrap; gap:6px}
+  .file{font-size:12.5px; padding:2px 8px; border-radius:6px; background:var(--surface-2);
+    border:1px solid var(--border); color:var(--ink-2)}
+
+  /* ---- pipeline diagram ---- */
+  .flowcard{background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:22px; box-shadow:var(--shadow)}
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+  .stg{font-size:13px; font-weight:600; padding:7px 12px; border-radius:8px;
+    background:var(--surface-2); border:1px solid var(--border); white-space:nowrap}
+  .stg.rest{border-style:dashed}
+  .arw{color:var(--ink-3); font-weight:700}
+  .fault{margin-top:16px; padding-top:16px; border-top:1px dashed var(--border);
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; color:var(--ink-2)}
+  .stg.warn{color:var(--reject); border-color:var(--reject)}
+  .stg.rej{color:var(--reject); background:color-mix(in srgb,var(--reject) 12%,transparent); border-color:var(--reject)}
+  .note{color:var(--ink-3); font-size:13px; margin-top:14px}
+
+  /* ---- table ---- */
+  .tblwrap{overflow-x:auto; border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow)}
+  table{width:100%; border-collapse:collapse; font-size:14px; min-width:520px}
+  thead th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--ink-3); font-weight:700; padding:12px 16px; background:var(--surface-2)}
+  tbody td{padding:11px 16px; border-top:1px solid var(--border); background:var(--surface)}
+  tbody tr td:first-child{font-family:"SF Mono",ui-monospace,Consolas,monospace; font-size:13px}
+  td.num{text-align:right; color:var(--ink-2)}
+  tfoot td{padding:11px 16px; border-top:2px solid var(--border); background:var(--surface-2); font-weight:700}
+  .role{color:var(--ink-2)}
+
+  /* ---- verify grid ---- */
+  .checks{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px}
+  .check{background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; box-shadow:var(--shadow)}
+  .check .t{display:flex; align-items:center; gap:9px; font-weight:700; font-size:14px}
+  .tick{color:var(--pass); font-weight:800}
+  .check p{margin:8px 0 0; color:var(--ink-2); font-size:13.5px}
+  .check .cmd{margin-top:10px; font-size:12.5px; padding:6px 9px; border-radius:7px;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--ink-2); display:inline-block}
+
+  /* ---- callout / decisions ---- */
+  .stack{display:flex; flex-direction:column; gap:14px}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; box-shadow:var(--shadow)}
+  .card h3{font-size:15px; font-weight:700; margin-bottom:5px}
+  .card p{margin:0; color:var(--ink-2); font-size:14px}
+  .todo{display:flex; gap:11px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--border)}
+  .todo:last-child{border-bottom:0}
+  .box{width:16px; height:16px; border:2px solid var(--reject); border-radius:4px; margin-top:4px; flex:none}
+  .todo span{color:var(--ink-2); font-size:14.5px}
+  footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--border);
+    color:var(--ink-3); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px}
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Build Report · 48-hour hackathon</div>
+    <h1>Waste Sorter — software complete, running in simulation</h1>
+    <p class="lede">An automated waste-segregation prototype (plastic · metal · organic · reject) for a
+      Raspberry&nbsp;Pi. All six software phases are built and verified on a laptop with no hardware
+      attached — the full sort loop, sensor fusion, and dashboard run today in <span class="mono">--sim</span>.</p>
+    <div class="meta">
+      <span><b>Status</b> Day 1 complete · hardware arrives Day 2</span>
+      <span><b>Date</b> 2026-08-19</span>
+      <span><b>Platform</b> laptop sim → Pi 4 (Bookworm)</span>
+    </div>
+  </header>
+
+  <div class="strip">
+    <div class="cell"><div class="n ok tnum">6 / 6</div><div class="k">Phases built</div></div>
+    <div class="cell"><div class="n ok tnum">11 / 11</div><div class="k">Fusion tests pass</div></div>
+    <div class="cell"><div class="n tnum">1,836</div><div class="k">Lines of Python</div></div>
+    <div class="cell"><div class="n tnum">14</div><div class="k">Modules</div></div>
+    <div class="cell"><div class="n ok">LIVE</div><div class="k">Sim loop + dashboard</div></div>
+  </div>
+
+  <div class="legend" aria-label="waste categories">
+    <span class="chip"><span class="dot" style="background:var(--plastic)"></span>Plastic</span>
+    <span class="chip"><span class="dot" style="background:var(--metal)"></span>Metal</span>
+    <span class="chip"><span class="dot" style="background:var(--organic)"></span>Organic</span>
+    <span class="chip"><span class="dot" style="background:var(--reject)"></span>Reject — the safe default</span>
+  </div>
+
+  <!-- PHASES -->
+  <section>
+    <h2>What was built, phase by phase</h2>
+
+    <div class="phase">
+      <div class="pnum">0</div>
+      <div>
+        <div class="phead"><h3>Project charter &amp; repo setup</h3><span class="badge">Done</span></div>
+        <p class="pdesc">The non-negotiable invariants written down before any code: chute never moves while the
+          gate is open, every fault routes to reject, a dashboard failure never stops the loop. Git initialised,
+          data/models gitignored.</p>
+        <div class="files"><span class="file">CLAUDE.md</span><span class="file">.gitignore</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="pnum">1</div>
+      <div>
+        <div class="phead"><h3>Config &amp; dataset capture tool</h3><span class="badge">Done</span></div>
+        <p class="pdesc">One source of truth for every constant (hardware pins/angles left as clearly-marked
+          TODO). A capture tool with a threaded camera grabber and a live side-by-side preview — raw frame
+          vs. live segmentation — so lighting and background can be validated <em>before</em> a single frame is
+          saved. Enforces one <span class="mono">object_id</span> per physical object for honest train/test splits.</p>
+        <div class="files"><span class="file">config.py</span><span class="file">capture_dataset.py</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="pnum">2</div>
+      <div>
+        <div class="phead"><h3>Vision, training &amp; classifier</h3><span class="badge">Done</span></div>
+        <p class="pdesc">Segmentation plus 16 handcrafted features (colour, specular/gloss, shape, texture) —
+          no neural net. Training uses <span class="mono">GroupKFold</span> on object_id (never a random split),
+          compares LogisticRegression vs. RandomForest, and saves the winner. The classifier exposes one stable
+          signature and falls back to a uniform distribution — not a crash — when no model exists yet.</p>
+        <div class="files"><span class="file">vision.py</span><span class="file">train_classifier.py</span><span class="file">classifier.py</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="pnum">3</div>
+      <div>
+        <div class="phead"><h3>Sensor fusion — the core logic</h3><span class="badge">11/11 tests</span></div>
+        <p class="pdesc">A pure function with no I/O: the inductive sensor overrides the camera for metal, a
+          negative reading suppresses and renormalises, confidence/margin gates decide the rest, and the
+          foil-wrapper conflict (camera sees metal, sensor disagrees) routes to reject. Fully unit-tested.</p>
+        <div class="files"><span class="file">decision.py</span><span class="file">test_decision.py</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="pnum">4</div>
+      <div>
+        <div class="phead"><h3>Hardware backends, logging &amp; state machine</h3><span class="badge">Done</span></div>
+        <p class="pdesc">Mock/real backends for sensors and servos (GPIO imports guarded so the laptop imports
+          cleanly), with the gate/chute safety invariant asserted in code. Event logging to CSV + annotated
+          snapshots, a lock-guarded shared state module, and the full timed state machine that routes any
+          timeout or error to reject.</p>
+        <div class="files"><span class="file">sensors.py</span><span class="file">servo_controller.py</span><span class="file">logger.py</span><span class="file">state.py</span><span class="file">main.py</span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="pnum">5</div>
+      <div>
+        <div class="phead"><h3>Live dashboard</h3><span class="badge">Done</span></div>
+        <p class="pdesc">A read-only Flask dashboard in a daemon thread: MJPEG stream, live state/probabilities,
+          sensor &amp; servo indicators, counts and recent-event thumbnails. No actuator endpoints by design;
+          it only ever reads state, and its failure can never stall sorting.</p>
+        <div class="files"><span class="file">dashboard.py</span><span class="file">requirements.txt</span><span class="file">README.md</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section>
+    <h2>The sorting loop</h2>
+    <div class="flowcard">
+      <div class="flow mono">
+        <span class="stg rest">IDLE</span><span class="arw">→</span>
+        <span class="stg">OBJECT_DETECTED</span><span class="arw">→</span>
+        <span class="stg">CAPTURE</span><span class="arw">→</span>
+        <span class="stg">CLASSIFY</span><span class="arw">→</span>
+        <span class="stg">READ_SENSORS</span><span class="arw">→</span>
+        <span class="stg">FUSE</span><span class="arw">→</span>
+        <span class="stg">SORT</span><span class="arw">→</span>
+        <span class="stg">VERIFY</span><span class="arw">→</span>
+        <span class="stg rest">IDLE</span>
+      </div>
+      <div class="fault mono">
+        <span class="stg warn">any active state</span><span class="arw">— timeout / error →</span>
+        <span class="stg warn">FAULT</span><span class="arw">→</span>
+        <span class="stg rej">REJECT bin</span><span class="arw">→</span>
+        <span class="stg rest">IDLE</span>
+      </div>
+      <p class="note">Every active state carries a timeout; IDLE is the resting state and deliberately has none.
+        Decide first, preset the chute while the gate is closed, then release — the invariant is asserted, not
+        just documented. VERIFY confirms the tray cleared, retrying once before faulting.</p>
+    </div>
+  </section>
+
+  <!-- FILES -->
+  <section>
+    <h2>Module inventory</h2>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>File</th><th>Role</th><th class="num">Lines</th></tr></thead>
+        <tbody>
+          <tr><td>config.py</td><td class="role">Every constant; hardware TODOs</td><td class="num tnum">156</td></tr>
+          <tr><td>capture_dataset.py</td><td class="role">Dataset capture + segmentation validator</td><td class="num tnum">294</td></tr>
+          <tr><td>vision.py</td><td class="role">Segment · features · annotate</td><td class="num tnum">153</td></tr>
+          <tr><td>train_classifier.py</td><td class="role">GroupKFold training, model export</td><td class="num tnum">138</td></tr>
+          <tr><td>classifier.py</td><td class="role">Stable predict() + uniform fallback</td><td class="num tnum">63</td></tr>
+          <tr><td>decision.py</td><td class="role">Pure sensor-fusion function</td><td class="num tnum">80</td></tr>
+          <tr><td>test_decision.py</td><td class="role">Fusion unit tests (no pytest)</td><td class="num tnum">79</td></tr>
+          <tr><td>sensors.py</td><td class="role">IR + metal, mock/real</td><td class="num tnum">97</td></tr>
+          <tr><td>servo_controller.py</td><td class="role">Gate + chute, invariant-guarded</td><td class="num tnum">143</td></tr>
+          <tr><td>logger.py</td><td class="role">Event CSV + snapshots</td><td class="num tnum">58</td></tr>
+          <tr><td>state.py</td><td class="role">Lock-guarded shared state</td><td class="num tnum">100</td></tr>
+          <tr><td>main.py</td><td class="role">State machine + sim feeder</td><td class="num tnum">314</td></tr>
+          <tr><td>dashboard.py</td><td class="role">Read-only Flask dashboard</td><td class="num tnum">161</td></tr>
+          <tr><td>CLAUDE.md</td><td class="role">Charter &amp; invariants</td><td class="num tnum">34</td></tr>
+        </tbody>
+        <tfoot><tr><td>14 modules</td><td class="role">+ requirements.txt, README.md, .gitignore</td><td class="num tnum">1,836 py</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- VERIFICATION -->
+  <section>
+    <h2>Verification — what was actually run</h2>
+    <div class="checks">
+      <div class="check">
+        <div class="t"><span class="tick">✓</span> Fusion logic</div>
+        <p>All fusion cases pass: sensor override, metal suppression + renormalisation, low-margin reject, the
+          foil-wrapper conflict, and both fault short-circuits.</p>
+        <span class="cmd mono">python test_decision.py → 11/11</span>
+      </div>
+      <div class="check">
+        <div class="t"><span class="tick">✓</span> Full sort cycle</div>
+        <p>A single simulated cycle ran end to end with the gate/chute invariant holding and a clean shutdown
+          that homes the servos.</p>
+        <span class="cmd mono">python main.py --sim --once</span>
+      </div>
+      <div class="check">
+        <div class="t"><span class="tick">✓</span> Both routing paths</div>
+        <p>Metal objects route via <span class="mono">SENSOR → METAL</span>; non-metal route to
+          <span class="mono">REJECT</span> (uniform probs, no model yet) — correctly refusing to guess.</p>
+        <span class="cmd mono">fault_count = 0</span>
+      </div>
+      <div class="check">
+        <div class="t"><span class="tick">✓</span> Dashboard live</div>
+        <p>Live state transitions and climbing counts over the API, event rows served, index returns 200, and
+          the MJPEG stream yields real <span class="mono">multipart/x-mixed-replace</span> JPEG frames.</p>
+        <span class="cmd mono">http://localhost:5000</span>
+      </div>
+      <div class="check">
+        <div class="t"><span class="tick">✓</span> Event trail</div>
+        <p>Each event appends a full CSV row (CV probs, sensor flag, area, outcome) and saves an annotated
+          snapshot — demo material and future training data.</p>
+        <span class="cmd mono">data/events.csv + data/events/*.jpg</span>
+      </div>
+      <div class="check">
+        <div class="t"><span class="tick">✓</span> Clean imports on laptop</div>
+        <p>Every module compiles with no GPIO libraries installed; hardware imports are guarded inside the real
+          backends only.</p>
+        <span class="cmd mono">py_compile · no gpiozero needed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DECISIONS -->
+  <section>
+    <h2>Notable decisions &amp; deviations</h2>
+    <div class="stack">
+      <div class="card">
+        <h3>predict(frame, mask, contour), not predict(image)</h3>
+        <p>Followed the phase spec over CLAUDE.md's shorthand so segmentation happens once per frame and the
+          fusion layer gets the mask/contour it needs. The internals can still be swapped for MobileNetV2 later.</p>
+      </div>
+      <div class="card">
+        <h3>IDLE has no timeout</h3>
+        <p>Every active state faults to reject on timeout, but faulting simply because no object arrived makes no
+          sense — IDLE is the resting state. Documented as a deliberate exception.</p>
+      </div>
+      <div class="card">
+        <h3>--sim auto-feeds objects</h3>
+        <p>The spec allowed keyboard input <em>or</em> scripted values; scripted mock sensors were chosen so a
+          full cycle runs hands-free for the demo. Easy to switch to keystroke-driven if preferred.</p>
+      </div>
+      <div class="card">
+        <h3>Curated requirements.txt</h3>
+        <p>A raw <span class="mono">pip freeze</span> on the dev laptop would dump hundreds of unrelated
+          packages — instead, the five real deps are pinned and the Pi-only hardware libs are listed, commented,
+          ready to uncomment on Day 2.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAY 2 -->
+  <section>
+    <h2>Day 2 — bringing up the hardware</h2>
+    <div class="flowcard">
+      <div class="todo"><span class="box"></span><span>Set <span class="mono">MOCK_HARDWARE = False</span> and fill the TODO GPIO pins, servo channels, angles, and dwell timings in <span class="mono">config.py</span>.</span></div>
+      <div class="todo"><span class="box"></span><span>Install the Pi-only dependencies (gpiozero + lgpio, PCA9685/servo drivers) commented in <span class="mono">requirements.txt</span>.</span></div>
+      <div class="todo"><span class="box"></span><span>Capture a real dataset with the top-down webcam, then train — CV predictions light up plastic/organic beyond the metal-vs-reject sim.</span></div>
+      <div class="todo"><span class="box"></span><span>Power the servos from a <b>separate 5V 3A supply</b>, never the Pi's 5V rail.</span></div>
+      <div class="todo"><span class="box"></span><span>Bench-test the gate/chute invariant on real servos, then calibrate settle dwell against travel distance.</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Waste Sorter · 48-hour hackathon prototype</span>
+    <span class="mono">Day 1 · simulation verified</span>
+  </footer>
+
+</div>

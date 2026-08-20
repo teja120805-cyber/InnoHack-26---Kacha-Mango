@@ -1,0 +1,20 @@
+# Laptop (Day 1, --sim) + Pi runtime deps.
+#
+# On the Raspberry Pi, create the venv with --system-site-packages so apt's
+# python3-opencv (and its numpy) are visible. opencv + numpy are therefore
+# SKIPPED on Linux below, to avoid a slow/failing source build on the Pi.
+# Install the system packages first:
+#     sudo apt install -y python3-opencv python3-numpy
+#
+# On Windows/macOS (laptop dev) both install normally from wheels.
+opencv-python==4.7.0.72 ; sys_platform != "linux"   # laptop only; Pi uses apt's python3-opencv
+numpy==1.26.4           ; sys_platform != "linux"   # laptop only; Pi uses apt's numpy
+scikit-learn==1.5.1
+joblib==1.5.2
+flask==3.1.2
+
+# --- Raspberry Pi hardware backend only (Day 2). Not needed for --sim. ---
+# gpiozero
+# lgpio                                # gpiozero backend (RPi.GPIO is broken on Bookworm)
+# adafruit-circuitpython-pca9685
+# adafruit-circuitpython-motor
